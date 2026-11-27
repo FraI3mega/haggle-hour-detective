@@ -23,6 +23,7 @@
         lightgbm==4.7.0
         catboost==1.2.10
         ipykernel
+        seaborn
       '';
     };
   };
