@@ -33,13 +33,12 @@ model = xgb.XGBRegressor(
     enable_categorical=True,
     random_state=0,
     n_estimators = 1000,
-    learning_rate=0.05
+    learning_rate=0.03
 )
 
 model.fit(X_train,y_train_log, eval_set=[(X_test,y_test_log)],verbose=False)
 
 thresholds = model.feature_importances_
-thresholds.sort(descending=True)
 
 thres_set = pd.Series(index=thresholds)
 for thresh in thresholds:
@@ -58,14 +57,13 @@ for thresh in thresholds:
     enable_categorical=True,
     random_state=0,
     n_estimators = 1000,
-    learning_rate=0.05
+    learning_rate=0.03
 )
 
     sel_model.fit(X_train_sel,y_train_log, eval_set=[(X_test_sel,y_test_log)],verbose=False)
     pred2 = np.expm1(sel_model.predict(X_test_sel)).clip(min=0)
 
     rmsle = root_mean_squared_log_error(y_test,pred2)
-    print("threshold", thresh,"features", selected_cols.size, "rmsle", rmsle)
     thres_set[thresh] = rmsle
 
 selector = SelectFromModel(model,prefit=True,threshold=thres_set.idxmin()) # type: ignore
@@ -83,7 +81,7 @@ model_fin = xgb.XGBRegressor(
     enable_categorical=True,
     random_state=0,
     n_estimators = 1000,
-    learning_rate=0.05
+    learning_rate=0.03
 )
 
 model_fin.fit(X_train_sel,y_train_log, eval_set=[(X_test_sel,y_test_log)],verbose=False)
@@ -97,7 +95,6 @@ test_df = pd.read_csv("test.csv")
 test_df_index = test_df.pop("project_id")
 X = test_df.copy()
 
-cat_cols = X.select_dtypes(exclude=["number", "bool"]).columns
 for col in cat_cols:
     # Check if non-null values are booleans
     non_null_types = set(X[col].dropna().map(type))
@@ -108,7 +105,7 @@ for col in cat_cols:
 
 X_sel = X[selected_cols]
 
-pred_test = np.expm1(model_fin.predict(X_sel))
+pred_test = np.expm1(model_fin.predict(X_sel)).clip(min=0)
 
 predictions = pd.DataFrame(pred_test,index=test_df_index,columns=["hours_spent"])
 print(predictions.head())
