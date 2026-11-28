@@ -1,7 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
-import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import root_mean_squared_log_error
 import xgboost as xgb
@@ -34,7 +33,7 @@ idiot_model = xgb.XGBRegressor(
     learning_rate=0.05
 )
 
-idiot_model.fit(X_train,y_train_log, eval_set=[(X_test,y_test_log)])
+idiot_model.fit(X_train,y_train_log, eval_set=[(X_test,y_test_log)], verbose=False)
 
 pred1 = np.expm1(idiot_model.predict(X_test)).clip(min=0)
 
