@@ -4,6 +4,7 @@ import numpy as np
 import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import root_mean_squared_log_error
+import xgboost as xgb
 
 train_df = pd.read_csv("train.csv")
 
@@ -39,3 +40,16 @@ pred1 = np.expm1(idiot_model.predict(X_test)).clip(min=0)
 
 
 print("idiot_model", root_mean_squared_log_error(y_test,pred1))
+
+test_df = pd.read_csv("test.csv")
+test_df_index = test_df.pop("project_id")
+X = test_df.copy()
+
+
+X[cat_cols] = X[cat_cols].astype("str").astype("category")
+
+pred_test = np.expm1(idiot_model.predict(X))
+
+predictions = pd.DataFrame(pred_test,index=test_df_index,columns=["hours_spent"])
+print(predictions.head())
+predictions.to_csv("predictions.csv")
