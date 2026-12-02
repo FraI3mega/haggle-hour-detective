@@ -1,6 +1,10 @@
 # Model for predicting real amount of work
 
-This model has been made to predict the real hours of work someone put into a project, based of a variety of criteria
+This model has been made to predict the real hours of work someone put into a project, based of a variety of criteria.
+The regressor used is XGBoost.
+The model first runs on all features, from which the importance of features is extracted.
+Then for every value of importance, all equal or higher features are selected, and the RMSLE is calculated.
+Then the best selection is chosen for the final model.
 
 ## Requirements
 Use devenv or ensure that these are installed:

@@ -32,7 +32,6 @@
   packages = with pkgs; [
     stdenv.cc.cc.lib
     llvmPackages.openmp
-    pylance
   ];
 
   env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
